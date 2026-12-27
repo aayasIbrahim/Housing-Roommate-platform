@@ -19,8 +19,18 @@ export interface AuthTokens {
   refreshToken: string;
 }
 
+/**
+ * The user shape the backend returns from its auth endpoints
+ * (`userSafeSelect` in its auth.interface.ts): no password, and no profile —
+ * only GET /auth/me includes the profile.
+ */
+export type SafeUser = Omit<User, "profile">;
+
+/** The GET /auth/me response: a SafeUser plus its profile. */
+export type MeUser = User;
+
 export interface AuthResult {
-  user: User;
+  user: SafeUser;
   tokens: AuthTokens;
 }
 

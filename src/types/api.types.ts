@@ -3,7 +3,8 @@ export interface ApiResponse<T> {
   statusCode: number;
   message: string;
   data: T;
-  meta: Meta;
+  // The backend only sends meta on paginated responses (see its sendResponse util).
+  meta?: Meta;
 }
 
 export interface Meta {
