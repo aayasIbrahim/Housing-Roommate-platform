@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { AuthLoading } from "@/components/auth";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
-import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routes";
+import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routesbyrole";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useGetMe } from "@/hooks";

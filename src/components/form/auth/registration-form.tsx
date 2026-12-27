@@ -20,7 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useRegistration } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
-import { registerSchema } from "@/validations";
+import { registerFormSchema, registerSchema } from "@/validations";
 import type { z } from "zod";
 import { PasswordInput } from "./password-input";
 
@@ -38,15 +38,16 @@ function RegistrationForm() {
   const { mutate: registration, isPending } = useRegistration();
   // z.input keeps the optional fields optional in the form value type, so
   // it matches registerSchema; they start undefined, not "".
-  const defaultValues: z.input<typeof registerSchema> = {
+  const defaultValues: z.input<typeof registerFormSchema> = {
     firstName: "",
     email: "",
     password: "",
+    confirmPassword: "",
   };
   const form = useForm({
     defaultValues,
     validators: {
-      onSubmit: registerSchema,
+      onSubmit: registerFormSchema,
     },
     onSubmit: ({ value }) => {
       // Parse so names/email are trimmed (and email lowercased), and empty
@@ -310,6 +311,32 @@ function RegistrationForm() {
                     name={field.name}
                     value={field.state.value}
                     placeholder="At least 8 characters"
+                    onChange={(value) => field.handleChange(value)}
+                    onBlur={field.handleBlur}
+                    autoComplete="new-password"
+                  />
+                  {isInvalid && (
+                    <FieldError errors={field.state.meta.errors} />
+                  )}
+                </Field>
+              );
+            }}
+          </form.Field>
+
+          <form.Field name="confirmPassword">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel className={labelClassName} htmlFor={field.name}>
+                    Confirm password
+                  </FieldLabel>
+                  <PasswordInput
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value}
+                    placeholder="Repeat your password"
                     onChange={(value) => field.handleChange(value)}
                     onBlur={field.handleBlur}
                     autoComplete="new-password"

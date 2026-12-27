@@ -4,7 +4,7 @@ import { Bell, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routes";
+import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routesbyrole";
 import {
   formatRoleLabel,
   getUserInitials,
@@ -41,8 +41,7 @@ export function DashboardHeader({ user, role }: DashboardHeaderProps) {
     dashboardRoutesByRole[role]
       .flatMap((section) => section.items)
       .filter(
-        (item) =>
-          pathname === item.url || pathname.startsWith(`${item.url}/`),
+        (item) => pathname === item.url || pathname.startsWith(`${item.url}/`),
       )
       .sort((a, b) => b.url.length - a.url.length)[0]?.title ?? "Overview";
 

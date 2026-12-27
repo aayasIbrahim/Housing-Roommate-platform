@@ -37,6 +37,18 @@ export const registerSchema = z.object({
   phone: optionalText(32, "Phone must be at most 32 characters"),
 });
 
+/** Form variant of registerSchema with a confirm field (UI only). */
+export const registerFormSchema = registerSchema
+  .extend({
+    confirmPassword: z
+      .string({ error: "Please confirm your password" })
+      .min(1, "Please confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 export const loginSchema = z.object({
   email,
   password: z.string({ error: "Password is required" }).min(1),

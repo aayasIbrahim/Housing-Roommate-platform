@@ -19,6 +19,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -215,36 +216,40 @@ export function DashboardSidebar({
                 sideOffset={8}
                 className="w-56 rounded-2xl bg-white p-2 shadow-xl shadow-[#153b2f]/10 ring-[#dce5df]"
               >
-                <DropdownMenuLabel className="px-3 py-2 normal-case">
-                  <span className="block text-sm font-semibold tracking-normal text-[#172a25]">
-                    {displayName}
-                  </span>
-                  <span className="block truncate text-xs font-normal tracking-normal text-muted-foreground">
-                    {user.email} · {formatRoleLabel(role)}
-                  </span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="cursor-pointer rounded-xl px-3 py-2.5 text-sm tracking-normal normal-case"
-                  onClick={() => router.push(`${homeUrl}/profile`)}
-                >
-                  <UserRound className="size-4" aria-hidden="true" />
-                  Profile
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="cursor-pointer rounded-xl px-3 py-2.5 text-sm tracking-normal normal-case"
-                  onClick={() => router.push("/change-password")}
-                >
-                  <KeyRound className="size-4" aria-hidden="true" />
-                  Change password
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="cursor-pointer rounded-xl px-3 py-2.5 text-sm tracking-normal normal-case"
-                  onClick={() => router.push("/")}
-                >
-                  <House className="size-4" aria-hidden="true" />
-                  View public site
-                </DropdownMenuItem>
+                {/* Base UI: GroupLabel must live inside a Menu.Group,
+                    otherwise opening the menu throws (#31). */}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="px-3 py-2 normal-case">
+                    <span className="block text-sm font-semibold tracking-normal text-[#172a25]">
+                      {displayName}
+                    </span>
+                    <span className="block truncate text-xs font-normal tracking-normal text-muted-foreground">
+                      {user.email} · {formatRoleLabel(role)}
+                    </span>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="cursor-pointer rounded-xl px-3 py-2.5 text-sm tracking-normal normal-case"
+                    onClick={() => router.push(`${homeUrl}/profile`)}
+                  >
+                    <UserRound className="size-4" aria-hidden="true" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="cursor-pointer rounded-xl px-3 py-2.5 text-sm tracking-normal normal-case"
+                    onClick={() => router.push("/change-password")}
+                  >
+                    <KeyRound className="size-4" aria-hidden="true" />
+                    Change password
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="cursor-pointer rounded-xl px-3 py-2.5 text-sm tracking-normal normal-case"
+                    onClick={() => router.push("/")}
+                  >
+                    <House className="size-4" aria-hidden="true" />
+                    View public site
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"

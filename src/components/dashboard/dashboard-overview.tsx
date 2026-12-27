@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { AuthLoading } from "@/components/auth";
-import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routes";
+import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routesbyrole";
 import {
   formatRoleLabel,
   getUserDisplayName,
