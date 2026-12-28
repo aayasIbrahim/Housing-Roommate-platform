@@ -1,7 +1,9 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { PasswordInput } from "@/components/form/auth/password-input";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,7 @@ import {
 } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
-import { useChangePassword } from "@/hooks";
+import { meQueryKey, useChangePassword } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { changePasswordFormSchema, changePasswordSchema } from "@/validations";
 
@@ -22,6 +24,8 @@ import { changePasswordFormSchema, changePasswordSchema } from "@/validations";
  * field is UI-only — only currentPassword + newPassword are sent.
  */
 function ChangePasswordForm() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { mutate: changePassword, isPending } = useChangePassword();
   const form = useForm({
     defaultValues: {
@@ -38,13 +42,18 @@ function ChangePasswordForm() {
         newPassword: value.newPassword,
       });
       changePassword(payload, {
-        onSuccess: (res) => {
+        onSuccess: () => {
           toast.add({
             title: "Password changed",
-            description: res.message || "Password changed successfully",
+            description: "Please sign in again with your new password.",
             type: "success",
           });
           form.reset();
+          // The backend revokes all tokens issued before the change
+          // (passwordChangedAt), so this session is dead — drop the
+          // cached user and send them to login with the new password.
+          queryClient.removeQueries({ queryKey: meQueryKey });
+          router.replace("/login");
         },
         onError: (err) => {
           toast.add({

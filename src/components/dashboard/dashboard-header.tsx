@@ -1,0 +1,105 @@
+"use client";
+
+import { Bell, MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { dashboardRoutesByRole } from "@/components/dashboard/dashboard-routesbyrole";
+import {
+  formatRoleLabel,
+  getUserInitials,
+} from "@/components/dashboard/dashboard.utils";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { dashboardPathByRole } from "@/routes";
+import type { Role, User } from "@/types";
+
+interface DashboardHeaderProps {
+  user: User;
+  role: Role;
+}
+
+/**
+ * Dashboard top bar (shadcn pattern): `SidebarTrigger` (collapses the
+ * sidebar on desktop, opens the sheet on mobile), a breadcrumb that
+ * follows the current route, and the messages/notifications shortcuts
+ * for the signed-in user's role.
+ */
+export function DashboardHeader({ user, role }: DashboardHeaderProps) {
+  const pathname = usePathname();
+  const dashboardPrefix = dashboardPathByRole[role];
+
+  const currentTitle =
+    dashboardRoutesByRole[role]
+      .flatMap((section) => section.items)
+      .filter(
+        (item) => pathname === item.url || pathname.startsWith(`${item.url}/`),
+      )
+      .sort((a, b) => b.url.length - a.url.length)[0]?.title ?? "Overview";
+
+  const iconLinkClassName =
+    "flex size-9 items-center justify-center rounded-full text-[#40554d] transition-colors hover:bg-[#eef4ef] hover:text-[#176b5b]";
+
+  return (
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-[#dce5df] bg-white/90 px-4 backdrop-blur lg:px-6">
+      <SidebarTrigger className="-ml-1" />
+      <Separator orientation="vertical" className="mx-2 h-4" />
+
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem className="hidden md:block">
+            <BreadcrumbLink render={<Link href={dashboardPrefix} />}>
+              {formatRoleLabel(role)} Dashboard
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator className="hidden md:block" />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      <div className="ml-auto flex items-center gap-1">
+        <Link
+          href={`${dashboardPrefix}/messages`}
+          aria-label="Messages"
+          className={iconLinkClassName}
+        >
+          <MessageSquare className="size-5" aria-hidden="true" />
+        </Link>
+        <Link
+          href={`${dashboardPrefix}/notifications`}
+          aria-label="Notifications"
+          className={iconLinkClassName}
+        >
+          <Bell className="size-5" aria-hidden="true" />
+        </Link>
+        <Link
+          href={`${dashboardPrefix}/profile`}
+          aria-label="Your profile"
+          className="ml-1 shrink-0 rounded-full focus-visible:ring-2 focus-visible:ring-[#38836d]/40 focus-visible:outline-none"
+        >
+          {user.imageUrl ? (
+            <img
+              src={user.imageUrl}
+              alt=""
+              className="size-9 rounded-full object-cover"
+            />
+          ) : (
+            <span className="flex size-9 items-center justify-center rounded-full bg-[#176b5b] text-sm font-semibold text-white">
+              {getUserInitials(user)}
+            </span>
+          )}
+        </Link>
+      </div>
+    </header>
+  );
+}
