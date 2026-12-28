@@ -1,10 +1,5 @@
-import { DashboardPlaceholder } from "@/components/dashboard";
+import { SeekerOwnerApplication } from "@/components/owner-application/seeker-owner-application";
 
 export default function SeekerOwnerApplicationPage() {
-  return (
-    <DashboardPlaceholder
-      title="Owner Application"
-      endpoint="POST /api/v1/owner-applications/apply"
-    />
-  );
+  return <SeekerOwnerApplication />;
 }

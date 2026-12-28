@@ -1,10 +1,5 @@
-import { DashboardPlaceholder } from "@/components/dashboard";
+import { AdminOwnerApplications } from "@/components/owner-application/admin-owner-applications";
 
 export default function AdminOwnerApplicationsPage() {
-  return (
-    <DashboardPlaceholder
-      title="Owner Applications"
-      endpoint="GET /api/v1/owner-applications"
-    />
-  );
+  return <AdminOwnerApplications />;
 }
