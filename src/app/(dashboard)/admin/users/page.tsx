@@ -1,10 +1,16 @@
-import { DashboardPlaceholder } from "@/components/dashboard";
+import { Suspense } from "react";
 
+import { AdminUsers, AdminUsersSkeleton } from "@/components/admin";
+
+/**
+ * `AdminUsers` reads `useSearchParams()` (URL-driven filters), which Next.js
+ * requires to sit inside a <Suspense> boundary — during prerendering the
+ * boundary shows the skeleton and the content streams in on the client.
+ */
 export default function AdminUsersPage() {
   return (
-    <DashboardPlaceholder
-      title="Users"
-      endpoint="GET /api/v1/users/admin/all"
-    />
+    <Suspense fallback={<AdminUsersSkeleton />}>
+      <AdminUsers />
+    </Suspense>
   );
 }

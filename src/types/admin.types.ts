@@ -70,6 +70,33 @@ export interface AdminOverviewQuery {
   days?: number;
 }
 
+/** Mirrors `paginateUsers` sort fields in the backend's user.utils.ts. */
+export type AdminUserSortBy = "createdAt" | "lastLoginAt" | "firstName";
+
+/**
+ * GET /users/admin/all query — mirrors `getAllUsers` in the backend's
+ * user.service.ts (role/status filters, searchTerm over email/name/phone).
+ */
+export interface AdminUserListQuery {
+  page?: number;
+  limit?: number;
+  sortBy?: AdminUserSortBy;
+  sortOrder?: "asc" | "desc";
+  role?: Role;
+  status?: UserStatus;
+  searchTerm?: string;
+}
+
+/** PATCH /users/:id/role payload (backend user.validation.ts). */
+export interface ChangeUserRolePayload {
+  role: Role;
+}
+
+/** PATCH /users/:id/status payload — admins can only activate or block. */
+export interface ChangeUserStatusPayload {
+  status: typeof UserStatus.ACTIVE | typeof UserStatus.BLOCKED;
+}
+
 export interface AdminNeedsAttention {
   pendingOwnerApplications: number;
   pendingPropertyReviews: number;
