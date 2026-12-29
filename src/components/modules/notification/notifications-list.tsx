@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  Bell,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  MailOpen,
-  RotateCcw,
-  Search,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+import { Bell, CheckCheck, MailOpen, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,13 +12,18 @@ import {
   NOTIFICATION_TYPE_LABELS,
   notificationHref,
 } from "@/components/modules/notification/notification.shared";
+import { toastError } from "@/components/modules/owner-application/owner-application.shared";
 import {
-  inputClassName,
-  selectClassName,
-  toastError,
-} from "@/components/modules/owner-application/owner-application.shared";
+  ClearFiltersButton,
+  EmptyState,
+  FilterSelect,
+  InlineConfirm,
+  ListErrorState,
+  PageHeader,
+  Pagination,
+  SearchInput,
+} from "@/components/shared";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
@@ -232,60 +227,45 @@ export function NotificationsList({ mode = "my" }: { mode?: "my" | "admin" }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#176b5b]">
-            <span className="size-1.5 rounded-full bg-[#3d9a77]" />
-            {isAdmin ? "Moderation" : "Inbox"}
-          </p>
-          <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[#172a25] sm:text-[34px]">
-            Notifications
-          </h1>
-          <p className="mt-1 max-w-2xl text-[15px] leading-6 text-muted-foreground">
-            {isAdmin
-              ? "Every notification sent to NestMate users. Use “View details” to jump to what it is about; your own notifications can be marked read or deleted."
-              : "Booking, payment, message and account updates for you — newest first. Unread ones are highlighted."}
-          </p>
-        </div>
-        {hasUnread && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isMarkingAllRead}
-            onClick={handleMarkAllRead}
-            className="rounded-xl px-4"
-          >
-            {isMarkingAllRead ? (
-              <Spinner />
-            ) : (
-              <CheckCheck aria-hidden="true" className="size-4" />
-            )}
-            Mark all as read
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        eyebrow={isAdmin ? "Moderation" : "Inbox"}
+        title="Notifications"
+        description={
+          isAdmin
+            ? "Every notification sent to NestMate users. Use “View details” to jump to what it is about; your own notifications can be marked read or deleted."
+            : "Booking, payment, message and account updates for you — newest first. Unread ones are highlighted."
+        }
+        action={
+          hasUnread ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isMarkingAllRead}
+              onClick={handleMarkAllRead}
+              className="rounded-xl px-4"
+            >
+              {isMarkingAllRead ? (
+                <Spinner />
+              ) : (
+                <CheckCheck aria-hidden="true" className="size-4" />
+              )}
+              Mark all as read
+            </Button>
+          ) : undefined
+        }
+      />
 
       <div className="grid gap-3 sm:grid-cols-[1fr_170px_170px_180px]">
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#7c8c85]"
-          />
-          <Input
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search title or body…"
-            aria-label="Search notifications"
-            className={`${inputClassName} pl-10`}
-          />
-        </div>
-        <select
+        <SearchInput
+          value={searchInput}
+          onChange={setSearchInput}
+          placeholder="Search title or body…"
+          ariaLabel="Search notifications"
+        />
+        <FilterSelect
           value={type ?? ""}
-          onChange={(event) =>
-            updateParams({ type: event.target.value || null, page: "1" })
-          }
-          aria-label="Filter by type"
-          className={selectClassName}
+          onChange={(value) => updateParams({ type: value || null, page: "1" })}
+          ariaLabel="Filter by type"
         >
           <option value="">All types</option>
           {Object.values(NotificationType).map((value) => (
@@ -293,97 +273,73 @@ export function NotificationsList({ mode = "my" }: { mode?: "my" | "admin" }) {
               {NOTIFICATION_TYPE_LABELS[value]}
             </option>
           ))}
-        </select>
-        <select
+        </FilterSelect>
+        <FilterSelect
           value={readFilter}
-          onChange={(event) =>
-            updateParams({
-              isRead: event.target.value === "all" ? null : event.target.value,
-              page: "1",
-            })
+          onChange={(value) =>
+            updateParams({ isRead: value === "all" ? null : value, page: "1" })
           }
-          aria-label="Filter by read state"
-          className={selectClassName}
+          ariaLabel="Filter by read state"
         >
           <option value="all">All notifications</option>
           <option value="unread">Unread only</option>
           <option value="read">Read only</option>
-        </select>
-        <select
+        </FilterSelect>
+        <FilterSelect
           value={`${sortBy}:${sortOrder}`}
-          onChange={(event) =>
-            updateParams({ sort: event.target.value, page: "1" })
-          }
-          aria-label="Sort notifications"
-          className={selectClassName}
+          onChange={(value) => updateParams({ sort: value, page: "1" })}
+          ariaLabel="Sort notifications"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
-      {hasActiveFilters && (
-        <button
-          type="button"
-          onClick={clearFilters}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176b5b] hover:text-[#104c40] hover:underline"
-        >
-          <RotateCcw aria-hidden="true" className="size-3.5" />
-          Clear filters
-        </button>
-      )}
+      {hasActiveFilters && <ClearFiltersButton onClick={clearFilters} />}
 
       {isPending ? (
         <NotificationsListSkeleton />
       ) : isError ? (
-        <section className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-          <TriangleAlert
-            aria-hidden="true"
-            className="mx-auto size-8 text-red-500"
-          />
-          <h2 className="mt-3 text-base font-semibold text-red-800">
-            Failed to load notifications
-          </h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-red-700">
-            {getApiErrorMessage(error, "Failed to load notifications.")}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void refetch()}
-            className="mt-4 rounded-xl border-red-300 bg-white px-5 text-red-700 hover:bg-red-100"
-          >
-            Retry
-          </Button>
-        </section>
+        <ListErrorState
+          title="Failed to load notifications"
+          message={getApiErrorMessage(error, "Failed to load notifications.")}
+          onRetry={() => void refetch()}
+        />
       ) : notifications.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#cfe0d6] bg-white p-8 text-center">
-          <Bell aria-hidden="true" className="mx-auto size-8 text-[#9db8ab]" />
-          <p className="mt-3 text-sm font-medium text-[#263b35]">
-            {hasActiveFilters
+        <EmptyState
+          icon={
+            <Bell
+              aria-hidden="true"
+              className="mx-auto size-8 text-[#9db8ab]"
+            />
+          }
+          title={
+            hasActiveFilters
               ? "No notifications match these filters."
-              : "You're all caught up — no notifications yet."}
-          </p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            {hasActiveFilters
+              : "You're all caught up — no notifications yet."
+          }
+          description={
+            hasActiveFilters
               ? "Try a different search term, type or read state."
-              : "Booking decisions, payments, messages and account updates will show up here."}
-          </p>
-          {hasActiveFilters && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={clearFilters}
-              className="mt-4 rounded-xl px-4"
-            >
-              <RotateCcw aria-hidden="true" className="size-4" />
-              Clear filters
-            </Button>
-          )}
-        </div>
+              : "Booking decisions, payments, messages and account updates will show up here."
+          }
+          action={
+            hasActiveFilters ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={clearFilters}
+                className="mt-4 rounded-xl px-4"
+              >
+                <RotateCcw aria-hidden="true" className="size-4" />
+                Clear filters
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <>
           <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -454,33 +410,14 @@ export function NotificationsList({ mode = "my" }: { mode?: "my" | "admin" }) {
                       </p>
 
                       {confirmingDeleteId === notification.id ? (
-                        <div className="mt-3 flex flex-wrap items-center gap-3">
-                          <p className="text-sm text-[#263b35]">
-                            Delete this notification? This can&apos;t be undone.
-                          </p>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            disabled={deletingId === notification.id}
-                            onClick={() => handleDelete(notification.id)}
-                            className="rounded-lg px-3"
-                          >
-                            {deletingId === notification.id ? (
-                              <Spinner />
-                            ) : null}
-                            Yes, delete
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={deletingId === notification.id}
-                            onClick={() => setConfirmingDeleteId(null)}
-                            className="rounded-lg px-3"
-                          >
-                            Keep it
-                          </Button>
+                        <div className="mt-3">
+                          <InlineConfirm
+                            message="Delete this notification? This can't be undone."
+                            confirmLabel="Yes, delete"
+                            busy={deletingId === notification.id}
+                            onConfirm={() => handleDelete(notification.id)}
+                            onCancel={() => setConfirmingDeleteId(null)}
+                          />
                         </div>
                       ) : (
                         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -534,36 +471,15 @@ export function NotificationsList({ mode = "my" }: { mode?: "my" | "admin" }) {
             })}
           </ul>
 
-          {meta && meta.totalPages > 1 && (
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                Page {meta.page} of {meta.totalPages} ({meta.total} total)
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page <= 1}
-                  onClick={() => updateParams({ page: String(meta.page - 1) })}
-                  className="rounded-lg px-3"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-4" />
-                  Prev
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page >= meta.totalPages}
-                  onClick={() => updateParams({ page: String(meta.page + 1) })}
-                  className="rounded-lg px-3"
-                >
-                  Next
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </Button>
-              </div>
-            </div>
+          {meta && (
+            <Pagination
+              page={meta.page}
+              totalPages={meta.totalPages}
+              total={meta.total}
+              onPageChange={(nextPage) =>
+                updateParams({ page: String(nextPage) })
+              }
+            />
           )}
         </>
       )}

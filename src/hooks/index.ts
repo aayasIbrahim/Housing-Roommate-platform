@@ -3,3 +3,4 @@ export { default as useDebounce } from "./debounce.hook";
 export * from "./auth.hook";
 export * from "./notification.hook";
 export * from "./owner-application.hook";
+export * from "./property.hook";

@@ -1,10 +1,5 @@
-import { DashboardPlaceholder } from "@/components/dashboard";
+import { PropertyForm } from "@/components/modules/property";
 
-export default function OwnerNewPropertyPage() {
-  return (
-    <DashboardPlaceholder
-      title="Add Property"
-      endpoint="POST /api/v1/properties"
-    />
-  );
+export default function NewPropertyPage() {
+  return <PropertyForm />;
 }

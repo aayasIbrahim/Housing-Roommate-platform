@@ -89,6 +89,14 @@ export function notificationHref(
   if (str(data.reviewId)) return `${dashboardPrefix}/reviews`;
   if (str(data.reportId)) return `${dashboardPrefix}/reports`;
   if (str(data.bookingId)) return `${dashboardPrefix}/bookings`;
-  if (str(data.propertyId)) return `${dashboardPrefix}/properties`;
+  if (str(data.propertyId)) {
+    // Seekers get the public detail page; owners/admins land on their list
+    // (owners manage a listing from /owner/properties/:id/edit).
+    if (role === Role.SEEKER)
+      return `${dashboardPrefix}/properties/${data.propertyId}`;
+    if (role === Role.OWNER)
+      return `${dashboardPrefix}/properties/${data.propertyId}/edit`;
+    return `${dashboardPrefix}/properties`;
+  }
   return null;
 }

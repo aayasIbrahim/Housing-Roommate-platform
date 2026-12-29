@@ -238,3 +238,67 @@ export interface RecentAuditLog {
   createdAt: string;
   actor: Omit<RecentUser, "createdAt"> | null;
 }
+
+// --- Audit logs (GET /admin/audit-logs) ---
+
+/** Mirrors `AdminAuditType` in prisma/schema/enums.prisma (values are the @map names). */
+export enum AdminAuditType {
+  USER = "User",
+  USER_PROFILE = "UserProfile",
+  OWNER_APPLICATION = "OwnerApplication",
+  PROPERTY = "Property",
+  BOOKING = "Booking",
+  PAYMENT = "Payment",
+  REFUND = "Refund",
+  REVIEW = "Review",
+  REPORT = "Report",
+}
+
+/** Actor summary included by the backend (`auditActorSelect` in admin.utils.ts). */
+export interface AuditLogActor {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string | null;
+  imageUrl: string | null;
+  role: Role;
+  status: UserStatus;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actorId: string | null;
+  /** Free-form action code written by the acting module, e.g. "USER_ROLE_CHANGED". */
+  action: string;
+  targetType: AdminAuditType;
+  targetId: string | null;
+  /** JSON snapshot written by the acting module; shape varies per action. */
+  details: unknown;
+  ipAddress: string | null;
+  createdAt: string;
+  actor: AuditLogActor | null;
+}
+
+/**
+ * GET /admin/audit-logs query — mirrors `buildAuditLogWhere` +
+ * `paginateAuditLogs` in the backend's admin.service.ts/utils
+ * (sort is createdAt-only, limit defaults to 20 server-side).
+ */
+export interface AdminAuditLogListQuery {
+  page?: number;
+  limit?: number;
+  sortBy?: "createdAt";
+  sortOrder?: "asc" | "desc";
+  targetType?: AdminAuditType;
+  /** Must be a uuid when provided. */
+  actorId?: string;
+  targetId?: string;
+  /** Case-insensitive substring match on the action code. */
+  action?: string;
+  ipAddress?: string;
+  /** Matches action or actor email/first/last name, case-insensitive. */
+  searchTerm?: string;
+  /** ISO dates; `createdFrom` after `createdTo` is rejected by the backend. */
+  createdFrom?: string;
+  createdTo?: string;
+}

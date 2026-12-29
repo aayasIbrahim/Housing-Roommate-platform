@@ -1,16 +1,23 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthLoading } from "@/components/auth";
 import { OwnerApplicationDocuments } from "@/components/modules/owner-application/owner-application-documents";
 import {
   formatDate,
-  inputClassName,
   selectClassName,
   textareaClassName,
   toastError,
 } from "@/components/modules/owner-application/owner-application.shared";
+import {
+  EmptyState,
+  FilterSelect,
+  ListErrorState,
+  PageHeader,
+  Pagination,
+  SearchInput,
+} from "@/components/shared";
 import { OwnerApplicationStatusBadge } from "@/components/modules/owner-application/owner-application-status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +28,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
@@ -64,47 +70,33 @@ export function AdminOwnerApplications() {
     ...(searchTerm ? { searchTerm } : {}),
   };
 
-  const { data, isPending, isError, error } = useOwnerApplications(query);
+  const { data, isPending, isError, error, refetch } =
+    useOwnerApplications(query);
   const applications = data?.data ?? [];
   const meta = data?.meta;
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#176b5b]">
-          <span className="size-1.5 rounded-full bg-[#3d9a77]" />
-          Management
-        </p>
-        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[#172a25] sm:text-[34px]">
-          Owner Applications
-        </h1>
-        <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
-          Review seeker applications. Approving promotes the applicant to the
-          OWNER role.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Management"
+        title="Owner Applications"
+        description="Review seeker applications. Approving promotes the applicant to the OWNER role."
+      />
 
       <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#7c8c85]"
-          />
-          <Input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by applicant name or email…"
-            className={`${inputClassName} pl-10`}
-          />
-        </div>
-        <select
+        <SearchInput
+          value={searchInput}
+          onChange={setSearchInput}
+          placeholder="Search by applicant name or email…"
+          ariaLabel="Search owner applications"
+        />
+        <FilterSelect
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as OwnerApplicationStatus | "");
+          onChange={(value) => {
+            setStatus(value as OwnerApplicationStatus | "");
             setPage(1);
           }}
-          aria-label="Filter by status"
-          className={selectClassName}
+          ariaLabel="Filter by status"
         >
           <option value="">All statuses</option>
           {Object.values(OwnerApplicationStatus).map((value) => (
@@ -112,19 +104,22 @@ export function AdminOwnerApplications() {
               {value.charAt(0) + value.slice(1).toLowerCase()}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
       {isPending ? (
         <AuthLoading />
       ) : isError ? (
-        <p className="text-sm text-red-600">
-          {getApiErrorMessage(error, "Failed to load owner applications.")}
-        </p>
+        <ListErrorState
+          title="Failed to load owner applications"
+          message={getApiErrorMessage(
+            error,
+            "Failed to load owner applications.",
+          )}
+          onRetry={() => void refetch()}
+        />
       ) : applications.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[#cfe0d6] bg-white p-8 text-center text-sm text-muted-foreground">
-          No owner applications match these filters.
-        </p>
+        <EmptyState title="No owner applications match these filters." />
       ) : (
         <>
           <div className="space-y-3">
@@ -165,36 +160,13 @@ export function AdminOwnerApplications() {
             ))}
           </div>
 
-          {meta && meta.totalPages > 1 && (
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                Page {meta.page} of {meta.totalPages} ({meta.total} total)
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((prev) => prev - 1)}
-                  className="rounded-lg px-3"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-4" />
-                  Prev
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= meta.totalPages}
-                  onClick={() => setPage((prev) => prev + 1)}
-                  className="rounded-lg px-3"
-                >
-                  Next
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </Button>
-              </div>
-            </div>
+          {meta && (
+            <Pagination
+              page={meta.page}
+              totalPages={meta.totalPages}
+              total={meta.total}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

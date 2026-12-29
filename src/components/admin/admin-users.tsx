@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  BadgeCheck,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  RotateCcw,
-  Search,
-  TriangleAlert,
-} from "lucide-react";
+import { BadgeCheck, Eye, RotateCcw } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
 import { AdminUserDetail } from "@/components/admin/admin-user-detail";
-import { QueryErrorBoundary } from "@/components/admin/query-error-boundary";
+import { QueryErrorBoundary } from "@/components/shared/query-error-boundary";
 import {
   formatCount,
   formatDate,
@@ -22,12 +14,16 @@ import {
   personName,
 } from "@/components/admin/admin.shared";
 import {
-  inputClassName,
-  selectClassName,
-} from "@/components/modules/owner-application/owner-application.shared";
+  ClearFiltersButton,
+  EmptyState,
+  FilterSelect,
+  ListErrorState,
+  PageHeader,
+  Pagination,
+  SearchInput,
+} from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminUsers, useDebounce, useGetMe } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
@@ -161,41 +157,23 @@ export function AdminUsers() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#176b5b]">
-          <span className="size-1.5 rounded-full bg-[#3d9a77]" />
-          Management
-        </p>
-        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[#172a25] sm:text-[34px]">
-          Users
-        </h1>
-        <p className="mt-1 max-w-2xl text-[15px] leading-6 text-muted-foreground">
-          Browse and search every NestMate account. Open a user to change their
-          role or block/unblock the account.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Management"
+        title="Users"
+        description="Browse and search every NestMate account. Open a user to change their role or block/unblock the account."
+      />
 
       <div className="grid gap-3 sm:grid-cols-[1fr_180px_180px_190px]">
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#7c8c85]"
-          />
-          <Input
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search name, email or phone…"
-            aria-label="Search users"
-            className={`${inputClassName} pl-10`}
-          />
-        </div>
-        <select
+        <SearchInput
+          value={searchInput}
+          onChange={setSearchInput}
+          placeholder="Search name, email or phone…"
+          ariaLabel="Search users"
+        />
+        <FilterSelect
           value={role ?? ""}
-          onChange={(event) =>
-            updateParams({ role: event.target.value || null, page: "1" })
-          }
-          aria-label="Filter by role"
-          className={selectClassName}
+          onChange={(value) => updateParams({ role: value || null, page: "1" })}
+          ariaLabel="Filter by role"
         >
           <option value="">All roles</option>
           {Object.values(Role).map((value) => (
@@ -203,14 +181,13 @@ export function AdminUsers() {
               {value.charAt(0) + value.slice(1).toLowerCase()}
             </option>
           ))}
-        </select>
-        <select
+        </FilterSelect>
+        <FilterSelect
           value={status ?? ""}
-          onChange={(event) =>
-            updateParams({ status: event.target.value || null, page: "1" })
+          onChange={(value) =>
+            updateParams({ status: value || null, page: "1" })
           }
-          aria-label="Filter by status"
-          className={selectClassName}
+          ariaLabel="Filter by status"
         >
           <option value="">All statuses</option>
           {Object.values(UserStatus).map((value) => (
@@ -218,59 +195,32 @@ export function AdminUsers() {
               {value.charAt(0) + value.slice(1).toLowerCase()}
             </option>
           ))}
-        </select>
-        <select
+        </FilterSelect>
+        <FilterSelect
           value={`${sortBy}:${sortOrder}`}
-          onChange={(event) =>
-            updateParams({ sort: event.target.value, page: "1" })
-          }
-          aria-label="Sort users"
-          className={selectClassName}
+          onChange={(value) => updateParams({ sort: value, page: "1" })}
+          ariaLabel="Sort users"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
-      {hasActiveFilters && (
-        <button
-          type="button"
-          onClick={clearFilters}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176b5b] hover:text-[#104c40] hover:underline"
-        >
-          <RotateCcw className="size-3.5" aria-hidden="true" />
-          Clear filters
-        </button>
-      )}
+      {hasActiveFilters && <ClearFiltersButton onClick={clearFilters} />}
 
       <QueryErrorBoundary
         onRetry={() =>
           void queryClient.invalidateQueries({ queryKey: ["admin", "users"] })
         }
         fallback={(error, reset) => (
-          <section className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-            <TriangleAlert
-              className="mx-auto size-8 text-red-500"
-              aria-hidden="true"
-            />
-            <h2 className="mt-3 text-base font-semibold text-red-800">
-              Failed to load users
-            </h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-red-700">
-              {getApiErrorMessage(error, "Failed to load users.")}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={reset}
-              className="mt-4 rounded-xl border-red-300 bg-white px-5 text-red-700 hover:bg-red-100"
-            >
-              Retry
-            </Button>
-          </section>
+          <ListErrorState
+            title="Failed to load users"
+            message={getApiErrorMessage(error, "Failed to load users.")}
+            onRetry={reset}
+          />
         )}
       >
         <Suspense fallback={<UsersTableSkeleton />}>
@@ -326,20 +276,20 @@ function AdminUsersTable({
 
   if (users.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[#cfe0d6] bg-white p-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          No users match these filters.
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClearFilters}
-          className="mt-4 rounded-xl px-4"
-        >
-          <RotateCcw className="size-4" aria-hidden="true" />
-          Clear filters
-        </Button>
-      </div>
+      <EmptyState
+        title="No users match these filters."
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClearFilters}
+            className="mt-4 rounded-xl px-4"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Clear filters
+          </Button>
+        }
+      />
     );
   }
 
@@ -398,36 +348,13 @@ function AdminUsersTable({
         ))}
       </ul>
 
-      {meta && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            Page {meta.page} of {meta.totalPages} ({meta.total} total)
-          </p>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={meta.page <= 1}
-              onClick={() => onPageChange(meta.page - 1)}
-              className="rounded-lg px-3"
-            >
-              <ChevronLeft aria-hidden="true" className="size-4" />
-              Prev
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={meta.page >= meta.totalPages}
-              onClick={() => onPageChange(meta.page + 1)}
-              className="rounded-lg px-3"
-            >
-              Next
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </Button>
-          </div>
-        </div>
+      {meta && (
+        <Pagination
+          page={meta.page}
+          totalPages={meta.totalPages}
+          total={meta.total}
+          onPageChange={onPageChange}
+        />
       )}
     </>
   );

@@ -10,10 +10,13 @@ import {
 import {
   changeUserRole,
   changeUserStatus,
+  getAdminAuditLogById,
+  getAdminAuditLogs,
   getAdminDashboardOverview,
   getAdminUsers,
 } from "@/api";
 import type {
+  AdminAuditLogListQuery,
   AdminOverviewQuery,
   AdminUserListQuery,
   ChangeUserRolePayload,
@@ -52,6 +55,35 @@ export function useAdminUsers(query?: AdminUserListQuery) {
   return useSuspenseQuery({
     queryKey: adminUsersQueryKey(query),
     queryFn: () => getAdminUsers(query),
+  });
+}
+
+export const adminAuditLogsQueryKey = (query?: AdminAuditLogListQuery) =>
+  ["admin", "audit-logs", query ?? {}] as const;
+
+export const adminAuditLogQueryKey = (id: string) =>
+  ["admin", "audit-logs", "detail", id] as const;
+
+/**
+ * GET /admin/audit-logs — ADMIN only.
+ *
+ * Suspense variant (like `useAdminUsers`): callers must wrap it in both a
+ * <Suspense> and an error boundary. Keeps the previous page on screen
+ * while filters change.
+ */
+export function useAdminAuditLogs(query?: AdminAuditLogListQuery) {
+  return useSuspenseQuery({
+    queryKey: adminAuditLogsQueryKey(query),
+    queryFn: () => getAdminAuditLogs(query),
+  });
+}
+
+/** GET /admin/audit-logs/:id — ADMIN only; disabled without an id. */
+export function useAdminAuditLog(id?: string) {
+  return useQuery({
+    queryKey: adminAuditLogQueryKey(id ?? ""),
+    queryFn: () => getAdminAuditLogById(id as string),
+    enabled: Boolean(id),
   });
 }
 
