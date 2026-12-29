@@ -14,6 +14,7 @@ import {
   toastInvalidDocument,
 } from "@/components/modules/owner-application/owner-application.shared";
 import { OwnerApplicationStatusBadge } from "@/components/modules/owner-application/owner-application-status-badge";
+import { PageHeader } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -73,19 +74,11 @@ export function SeekerOwnerApplication() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#176b5b]">
-          <span className="size-1.5 rounded-full bg-[#3d9a77]" />
-          Account
-        </p>
-        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[#172a25] sm:text-[34px]">
-          Become an owner
-        </h1>
-        <p className="mt-1 max-w-2xl text-[15px] leading-6 text-muted-foreground">
-          Apply to list your own properties on NestMate. An admin reviews every
-          application — you&apos;ll be notified once there&apos;s a decision.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Account"
+        title="Become an owner"
+        description="Apply to list your own properties on NestMate. An admin reviews every application — you'll be notified once there's a decision."
+      />
 
       {pending ? (
         <PendingApplicationCard application={pending} />

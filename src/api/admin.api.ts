@@ -1,5 +1,7 @@
 import apiClient from "@/lib/apiClient";
 import type {
+  AdminAuditLog,
+  AdminAuditLogListQuery,
   AdminDashboardOverview,
   AdminOverviewQuery,
   AdminUserListQuery,
@@ -27,7 +29,7 @@ export function getAdminDashboardOverview(query?: AdminOverviewQuery) {
   );
 }
 
-function toQuery(query?: AdminUserListQuery) {
+function toQuery<T extends object>(query?: T) {
   if (!query) return undefined;
   return Object.fromEntries(
     Object.entries(query).filter(
@@ -55,6 +57,22 @@ export function changeUserRole(id: string, payload: ChangeUserRolePayload) {
     method: "PATCH",
     body: payload,
   });
+}
+
+/**
+ * GET /admin/audit-logs — ADMIN only; supports
+ * ?targetType=&actorId=&targetId=&action=&ipAddress=&searchTerm=&createdFrom=&createdTo=&page=.
+ * Audit logs are written system-side by the acting modules (no create here).
+ */
+export function getAdminAuditLogs(query?: AdminAuditLogListQuery) {
+  return apiClient<ApiResponse<AdminAuditLog[]>>("/admin/audit-logs", {
+    query: toQuery(query),
+  });
+}
+
+/** GET /admin/audit-logs/:id — ADMIN only; one audit log with its actor. */
+export function getAdminAuditLogById(id: string) {
+  return apiClient<ApiResponse<AdminAuditLog>>(`/admin/audit-logs/${id}`);
 }
 
 /** PATCH /users/:id/status — ADMIN only; block (BLOCKED) or unblock (ACTIVE). */
