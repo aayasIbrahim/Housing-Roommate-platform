@@ -24,12 +24,12 @@ import {
 import {
   inputClassName,
   selectClassName,
-} from "@/components/owner-application/owner-application.shared";
+} from "@/components/modules/owner-application/owner-application.shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAdminUsers, useGetMe } from "@/hooks";
+import { useAdminUsers, useDebounce, useGetMe } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -144,15 +144,13 @@ export function AdminUsers() {
   }, [searchTerm]);
 
   // Debounce the search box into the URL (and reset to page 1).
+  const debouncedSearchInput = useDebounce(searchInput, 400);
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const trimmed = searchInput.trim();
-      if (trimmed !== searchTerm.trim()) {
-        updateParams({ searchTerm: trimmed || null, page: "1" });
-      }
-    }, 400);
-    return () => clearTimeout(timeout);
-  }, [searchInput, searchTerm, updateParams]);
+    const trimmed = debouncedSearchInput.trim();
+    if (trimmed !== searchTerm.trim()) {
+      updateParams({ searchTerm: trimmed || null, page: "1" });
+    }
+  }, [debouncedSearchInput, searchTerm, updateParams]);
 
   const hasActiveFilters = Boolean(role || status || searchTerm.trim());
 

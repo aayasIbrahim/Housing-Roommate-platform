@@ -7,7 +7,7 @@ import {
   fetchOwnerApplicationDocumentBlob,
   ownerApplicationDocumentFileUrl,
 } from "@/api";
-import { formatDate } from "@/components/owner-application/owner-application.shared";
+import { formatDate } from "@/components/modules/owner-application/owner-application.shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,

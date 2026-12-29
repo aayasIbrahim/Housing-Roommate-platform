@@ -8,7 +8,7 @@ import { formatDateTime, personName } from "@/components/admin/admin.shared";
 import {
   selectClassName,
   toastError,
-} from "@/components/owner-application/owner-application.shared";
+} from "@/components/modules/owner-application/owner-application.shared";
 import { Button } from "@/components/ui/button";
 import {
   DialogDescription,

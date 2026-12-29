@@ -10,7 +10,7 @@ import {
   textareaClassName,
   toastError,
   toastInvalidDocument,
-} from "@/components/owner-application/owner-application.shared";
+} from "@/components/modules/owner-application/owner-application.shared";
 import { Button } from "@/components/ui/button";
 import {
   Field,

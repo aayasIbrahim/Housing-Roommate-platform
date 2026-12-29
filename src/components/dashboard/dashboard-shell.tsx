@@ -9,7 +9,8 @@ import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useGetMe } from "@/hooks";
 import { dashboardPathByRole } from "@/routes";
-import { Role } from "@/types";
+import type { Role } from "@/types";
+
 
 interface DashboardShellProps {
   children: ReactNode;

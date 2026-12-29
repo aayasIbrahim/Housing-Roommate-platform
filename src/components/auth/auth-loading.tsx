@@ -22,8 +22,7 @@ export function AuthLoading({
   className,
 }: AuthLoadingProps) {
   return (
-    <div
-      role="status"
+    <output
       aria-live="polite"
       className={cn(
         "flex flex-col items-center justify-center gap-3 px-4 py-16 text-center",
@@ -33,7 +32,7 @@ export function AuthLoading({
     >
       <Spinner className="size-8 text-[#176b5b]" />
       <p className="text-sm text-muted-foreground">{label}</p>
-    </div>
+    </output>
   );
 }
 
