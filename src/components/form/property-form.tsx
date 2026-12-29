@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useStore } from "@tanstack/react-form";
 import { Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -162,9 +163,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Create/edit listing form (TanStack-free controlled form + the property
- * Zod schema, like the admin review dialog). Create mode also uploads
- * initial photos; edit mode manages photos via PropertyImagesManager.
+ * Create/edit listing form. Create mode also uploads initial photos; edit mode
+ * manages photos via PropertyImagesManager.
  */
 export function PropertyForm({ property }: { property?: Property }) {
   const router = useRouter();
@@ -172,15 +172,67 @@ export function PropertyForm({ property }: { property?: Property }) {
   const editable =
     !property || EDITABLE_LISTING_STATUSES.includes(property.status);
 
-  const [values, setValues] = useState<FormState>(() =>
-    property ? valuesFromProperty(property) : CREATE_DEFAULTS,
-  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [images, setImages] = useState<File[]>([]);
 
   const { mutate: create, isPending: isCreating } = useCreateProperty();
   const { mutate: update, isPending: isUpdating } = useUpdateProperty();
   const isPending = isCreating || isUpdating;
+  const form = useForm({
+    defaultValues: property ? valuesFromProperty(property) : CREATE_DEFAULTS,
+    validators: { onSubmit: propertyFormSchema },
+    onSubmit: ({ value }) => {
+      const payload = toPayload(propertyFormSchema.parse(value));
+      setErrors({});
+
+      if (property) {
+        update(
+          { id: property.id, payload },
+          {
+            onSuccess: () => {
+              toast.add({ title: "Listing updated", type: "success" });
+              router.push("/owner/properties");
+            },
+            onError: (err) => toastError(err, "Failed to update the property."),
+          },
+        );
+      } else {
+        create(
+          { payload, images },
+          {
+            onSuccess: () => {
+              toast.add({
+                title: "Draft created",
+                description:
+                  "Add photos if you haven't yet, then submit it for review from My properties.",
+                type: "success",
+              });
+              router.push("/owner/properties");
+            },
+            onError: (err) =>
+              toastError(err, "Failed to create the property."),
+          },
+        );
+      }
+    },
+    onSubmitInvalid: ({ value }) => {
+      const parsed = propertyFormSchema.safeParse(value);
+      if (!parsed.success) {
+        const nextErrors: Record<string, string> = {};
+        for (const issue of parsed.error.issues) {
+          const key = String(issue.path[0] ?? "form");
+          if (!nextErrors[key]) nextErrors[key] = issue.message;
+        }
+        setErrors(nextErrors);
+        toast.add({
+          title: "Check the form",
+          description: "Some fields need attention before this can be saved.",
+          type: "error",
+        });
+      }
+    },
+  });
+  const values = useStore(form.store, (state) => state.values);
 
   function field<K extends keyof FormState>(name: K) {
     return {
@@ -190,10 +242,7 @@ export function PropertyForm({ property }: { property?: Property }) {
           HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
         >,
       ) => {
-        setValues((prev) => ({
-          ...prev,
-          [name]: event.target.value as FormState[K],
-        }));
+        form.setFieldValue(name, event.target.value as any);
         setErrors((prev) => ({ ...prev, [name]: "" }));
       },
     };
@@ -236,58 +285,6 @@ export function PropertyForm({ property }: { property?: Property }) {
     setImages(selected);
   }
 
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!editable || isPending) return;
-
-    const parsed = propertyFormSchema.safeParse(values);
-    if (!parsed.success) {
-      const nextErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "form");
-        if (!nextErrors[key]) nextErrors[key] = issue.message;
-      }
-      setErrors(nextErrors);
-      toast.add({
-        title: "Check the form",
-        description: "Some fields need attention before this can be saved.",
-        type: "error",
-      });
-      return;
-    }
-
-    const payload = toPayload(parsed.data);
-
-    if (property) {
-      update(
-        { id: property.id, payload },
-        {
-          onSuccess: () => {
-            toast.add({ title: "Listing updated", type: "success" });
-            router.push("/owner/properties");
-          },
-          onError: (err) => toastError(err, "Failed to update the property."),
-        },
-      );
-    } else {
-      create(
-        { payload, images },
-        {
-          onSuccess: () => {
-            toast.add({
-              title: "Draft created",
-              description:
-                "Add photos if you haven't yet, then submit it for review from My properties.",
-              type: "success",
-            });
-            router.push("/owner/properties");
-          },
-          onError: (err) => toastError(err, "Failed to create the property."),
-        },
-      );
-    }
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -308,7 +305,13 @@ export function PropertyForm({ property }: { property?: Property }) {
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (editable && !isPending) form.handleSubmit();
+        }}
+        className="space-y-6"
+      >
         <Section title="The basics">
           <FieldWrap
             label="Title"

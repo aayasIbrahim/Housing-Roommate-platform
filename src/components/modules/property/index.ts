@@ -3,7 +3,7 @@ export * from "./owner-properties";
 export * from "./owner-property-edit";
 export * from "./property-card";
 export * from "./property-detail-view";
-export * from "./property-form";
+export * from "../../form/property-form";
 export * from "./property-images-manager";
 export * from "./property-status-badge";
 export * from "./property.shared";

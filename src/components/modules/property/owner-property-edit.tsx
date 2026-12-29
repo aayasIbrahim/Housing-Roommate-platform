@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { AuthLoading } from "@/components/auth";
-import { PropertyForm } from "@/components/modules/property/property-form";
+import { PropertyForm } from "@/components/form/property-form";
 import { useProperty } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 

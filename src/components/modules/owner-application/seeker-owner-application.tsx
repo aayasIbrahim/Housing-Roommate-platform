@@ -4,7 +4,7 @@ import { FileUp } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 
 import { AuthLoading } from "@/components/auth";
-import { ApplyOwnerApplicationForm } from "@/components/form/ownerApplication/ApplyOwnerApplicationForm";
+import { ApplyOwnerApplicationForm } from "@/components/form/ApplyOwnerApplicationForm";
 import { OwnerApplicationDocuments } from "@/components/modules/owner-application/owner-application-documents";
 import {
   fileInputClassName,
