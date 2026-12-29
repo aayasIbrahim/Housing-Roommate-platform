@@ -5,15 +5,15 @@ import { useState, type ChangeEvent } from "react";
 
 import { AuthLoading } from "@/components/auth";
 import { ApplyOwnerApplicationForm } from "@/components/form/ownerApplication/ApplyOwnerApplicationForm";
-import { OwnerApplicationDocuments } from "@/components/owner-application/owner-application-documents";
+import { OwnerApplicationDocuments } from "@/components/modules/owner-application/owner-application-documents";
 import {
   fileInputClassName,
   formatDate,
   selectClassName,
   toastError,
   toastInvalidDocument,
-} from "@/components/owner-application/owner-application.shared";
-import { OwnerApplicationStatusBadge } from "@/components/owner-application/owner-application-status-badge";
+} from "@/components/modules/owner-application/owner-application.shared";
+import { OwnerApplicationStatusBadge } from "@/components/modules/owner-application/owner-application-status-badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

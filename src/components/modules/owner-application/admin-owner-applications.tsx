@@ -3,15 +3,15 @@
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthLoading } from "@/components/auth";
-import { OwnerApplicationDocuments } from "@/components/owner-application/owner-application-documents";
+import { OwnerApplicationDocuments } from "@/components/modules/owner-application/owner-application-documents";
 import {
   formatDate,
   inputClassName,
   selectClassName,
   textareaClassName,
   toastError,
-} from "@/components/owner-application/owner-application.shared";
-import { OwnerApplicationStatusBadge } from "@/components/owner-application/owner-application-status-badge";
+} from "@/components/modules/owner-application/owner-application.shared";
+import { OwnerApplicationStatusBadge } from "@/components/modules/owner-application/owner-application-status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,6 +26,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import {
+  useDebounce,
   useOwnerApplication,
   useOwnerApplications,
   useReviewOwnerApplication,
@@ -48,13 +49,11 @@ export function AdminOwnerApplications() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Debounce the search box a little instead of querying on every keystroke.
+  const debouncedSearchInput = useDebounce(searchInput, 400);
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setSearchTerm(searchInput.trim());
-      setPage(1);
-    }, 400);
-    return () => clearTimeout(timeout);
-  }, [searchInput]);
+    setSearchTerm(debouncedSearchInput.trim());
+    setPage(1);
+  }, [debouncedSearchInput]);
 
   const query: OwnerApplicationListQuery = {
     page,

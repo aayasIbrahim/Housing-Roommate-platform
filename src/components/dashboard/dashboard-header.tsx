@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useUnreadNotificationCount } from "@/hooks";
 import { dashboardPathByRole } from "@/routes";
 import type { Role, User } from "@/types";
 
@@ -36,6 +37,10 @@ interface DashboardHeaderProps {
 export function DashboardHeader({ user, role }: DashboardHeaderProps) {
   const pathname = usePathname();
   const dashboardPrefix = dashboardPathByRole[role];
+  // Polls in the background (see the hook) so the badge stays current
+  // without a reload; 0 means no badge is rendered at all.
+  const { data: unreadData } = useUnreadNotificationCount();
+  const unreadCount = unreadData?.data.unreadCount ?? 0;
 
   const currentTitle =
     dashboardRoutesByRole[role]
@@ -77,10 +82,19 @@ export function DashboardHeader({ user, role }: DashboardHeaderProps) {
         </Link>
         <Link
           href={`${dashboardPrefix}/notifications`}
-          aria-label="Notifications"
-          className={iconLinkClassName}
+          aria-label={
+            unreadCount > 0
+              ? `Notifications, ${unreadCount} unread`
+              : "Notifications"
+          }
+          className={`${iconLinkClassName} relative`}
         >
           <Bell className="size-5" aria-hidden="true" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
         </Link>
         <Link
           href={`${dashboardPrefix}/profile`}
