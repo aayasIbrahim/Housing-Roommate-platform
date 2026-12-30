@@ -4,6 +4,7 @@ import { RotateCcw } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { FavoriteToggle } from "@/components/modules/favorite/favorite-toggle";
 import { PropertyCard } from "@/components/modules/property/property-card";
 import {
   FURNISHING_LABELS,
@@ -397,11 +398,18 @@ export function SeekerProperties() {
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {properties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                href={`/seeker/properties/${property.id}`}
-              />
+              <div key={property.id} className="relative">
+                <PropertyCard
+                  property={property}
+                  href={`/seeker/properties/${property.id}`}
+                />
+                <span className="absolute top-3 right-3 z-10">
+                  <FavoriteToggle
+                    propertyId={property.id}
+                    ownerId={property.ownerId}
+                  />
+                </span>
+              </div>
             ))}
           </div>
 

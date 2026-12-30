@@ -1,6 +1,7 @@
 export * from "./admin.types";
 export * from "./booking.types";
 export * from "./conversation.types";
+export * from "./favorite.types";
 export * from "./api.types";
 export * from "./auth.types";
 export * from "./notification.types";
