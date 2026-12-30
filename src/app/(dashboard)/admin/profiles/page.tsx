@@ -1,10 +1,17 @@
-import { DashboardPlaceholder } from "@/components/dashboard";
+import { Suspense } from "react";
 
+import { ProfilesList, ProfilesSkeleton } from "@/components/modules/profile";
+
+/**
+ * `ProfilesList` reads `useSearchParams()` (URL-driven filters), which
+ * Next.js requires to sit inside a <Suspense> boundary — during
+ * prerendering the boundary shows the skeleton and the content streams in
+ * on the client. Reads GET /profiles/admin/all.
+ */
 export default function AdminProfilesPage() {
   return (
-    <DashboardPlaceholder
-      title="Profiles"
-      endpoint="GET /api/v1/profiles/admin/all"
-    />
+    <Suspense fallback={<ProfilesSkeleton />}>
+      <ProfilesList />
+    </Suspense>
   );
 }
