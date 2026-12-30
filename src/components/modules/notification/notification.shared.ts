@@ -84,7 +84,12 @@ export function notificationHref(
     if (role === Role.ADMIN) return `${dashboardPrefix}/owner-applications`;
     return null;
   }
-  if (str(data.conversationId)) return `${dashboardPrefix}/messages`;
+  if (str(data.conversationId)) {
+    // Deep-link into the thread itself (admins oversee under /conversations).
+    return role === Role.ADMIN
+      ? `${dashboardPrefix}/conversations/${data.conversationId}`
+      : `${dashboardPrefix}/messages/${data.conversationId}`;
+  }
   if (str(data.paymentId)) return `${dashboardPrefix}/payments`;
   if (str(data.reviewId)) return `${dashboardPrefix}/reviews`;
   if (str(data.reportId)) return `${dashboardPrefix}/reports`;

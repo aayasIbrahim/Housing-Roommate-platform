@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, CalendarCheck } from "lucide-react";
+import { ArrowLeft, CalendarCheck, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { AuthLoading } from "@/components/auth";
 import { BookingForm } from "@/components/modules/booking/booking-form";
+import { StartConversationForm } from "@/components/modules/conversation/start-conversation-form";
 import { PropertyDetailView } from "@/components/modules/property/property-detail-view";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,10 +27,11 @@ export function SeekerPropertyDetail({ id }: { id: string }) {
   const { data, isPending, isError, error } = useProperty(id);
   const { data: meData } = useGetMe();
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [messageOpen, setMessageOpen] = useState(false);
 
   const property = data?.data;
-  // Booking is only for someone else's live listing (the backend also
-  // rejects booking your own property).
+  // Booking/messaging is only for someone else's live listing (the backend
+  // also rejects booking or messaging about your own property).
   const canBook =
     Boolean(property) &&
     property?.status === ListingStatus.PUBLISHED &&
@@ -47,14 +49,25 @@ export function SeekerPropertyDetail({ id }: { id: string }) {
         </Link>
 
         {canBook && (
-          <Button
-            type="button"
-            onClick={() => setBookingOpen(true)}
-            className="rounded-xl bg-[#176b5b] px-5 text-white hover:bg-[#12594c]"
-          >
-            <CalendarCheck aria-hidden="true" className="size-4" />
-            Book this property
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setMessageOpen(true)}
+              className="rounded-xl px-5"
+            >
+              <MessageSquare aria-hidden="true" className="size-4" />
+              Message owner
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="rounded-xl bg-[#176b5b] px-5 text-white hover:bg-[#12594c]"
+            >
+              <CalendarCheck aria-hidden="true" className="size-4" />
+              Book this property
+            </Button>
+          </div>
         )}
       </div>
 
@@ -86,6 +99,30 @@ export function SeekerPropertyDetail({ id }: { id: string }) {
               onSuccess={() => {
                 setBookingOpen(false);
                 router.push("/seeker/bookings");
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {property && (
+        <Dialog open={messageOpen} onOpenChange={setMessageOpen}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="normal-case tracking-normal">
+                Message the owner
+              </DialogTitle>
+              <DialogDescription>
+                Ask {property.owner.firstName} about “{property.title}” —
+                reopening an existing conversation just continues it.
+              </DialogDescription>
+            </DialogHeader>
+            <StartConversationForm
+              property={property}
+              onCancel={() => setMessageOpen(false)}
+              onSuccess={(conversationId) => {
+                setMessageOpen(false);
+                router.push(`/seeker/messages/${conversationId}`);
               }}
             />
           </DialogContent>
