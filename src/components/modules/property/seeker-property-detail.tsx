@@ -8,6 +8,7 @@ import { useState } from "react";
 import { AuthLoading } from "@/components/auth";
 import { BookingForm } from "@/components/modules/booking/booking-form";
 import { StartConversationForm } from "@/components/modules/conversation/start-conversation-form";
+import { FavoriteToggle } from "@/components/modules/favorite/favorite-toggle";
 import { ReportButton } from "@/components/modules/report/report-button";
 import { PropertyDetailView } from "@/components/modules/property/property-detail-view";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,12 @@ export function SeekerPropertyDetail({ id }: { id: string }) {
 
         {canBook && (
           <div className="flex flex-wrap items-center gap-2">
+            <FavoriteToggle
+              propertyId={property.id}
+              ownerId={property.ownerId}
+              variant="button"
+              className="rounded-xl px-5"
+            />
             <ReportButton
               targets={{ propertyId: property?.id }}
               targetLabel={`“${property?.title}” listing`}

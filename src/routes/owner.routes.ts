@@ -4,14 +4,13 @@ import {
   CalendarCheck,
   CreditCard,
   Flag,
+  Heart,
   LayoutDashboard,
   MessageSquare,
   Plus,
   Star,
   UserRound,
 } from "lucide-react";
-
-
 
 const prefix = "/owner";
 
@@ -47,6 +46,7 @@ export const ownerRoutes = [
   {
     title: "Communication",
     items: [
+      { title: "Favorites", url: `${prefix}/favorites`, icon: Heart },
       { title: "Messages", url: `${prefix}/messages`, icon: MessageSquare },
       {
         title: "Notifications",
