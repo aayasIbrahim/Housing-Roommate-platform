@@ -19,9 +19,9 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useUnreadNotificationCount } from "@/hooks";
+import { useUnreadMessageCount, useUnreadNotificationCount } from "@/hooks";
 import { dashboardPathByRole } from "@/routes";
-import type { Role, User } from "@/types";
+import { Role, type User } from "@/types";
 
 interface DashboardHeaderProps {
   user: User;
@@ -41,6 +41,16 @@ export function DashboardHeader({ user, role }: DashboardHeaderProps) {
   // without a reload; 0 means no badge is rendered at all.
   const { data: unreadData } = useUnreadNotificationCount();
   const unreadCount = unreadData?.data.unreadCount ?? 0;
+  // Unread-message badge on the inbox shortcut (admins oversee threads under
+  // /conversations and are never a participant, so their count is always 0).
+  const { data: unreadMessageData } = useUnreadMessageCount(
+    role !== Role.ADMIN,
+  );
+  const unreadMessageCount = unreadMessageData?.data.unreadCount ?? 0;
+  const messagesHref =
+    role === Role.ADMIN
+      ? `${dashboardPrefix}/conversations`
+      : `${dashboardPrefix}/messages`;
 
   const currentTitle =
     dashboardRoutesByRole[role]
@@ -74,11 +84,20 @@ export function DashboardHeader({ user, role }: DashboardHeaderProps) {
 
       <div className="ml-auto flex items-center gap-1">
         <Link
-          href={`${dashboardPrefix}/messages`}
-          aria-label="Messages"
-          className={iconLinkClassName}
+          href={messagesHref}
+          aria-label={
+            unreadMessageCount > 0
+              ? `Messages, ${unreadMessageCount} unread`
+              : "Messages"
+          }
+          className={`${iconLinkClassName} relative`}
         >
           <MessageSquare className="size-5" aria-hidden="true" />
+          {unreadMessageCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#176b5b] px-1 text-[10px] font-bold text-white">
+              {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+            </span>
+          )}
         </Link>
         <Link
           href={`${dashboardPrefix}/notifications`}
