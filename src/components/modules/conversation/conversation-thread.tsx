@@ -13,7 +13,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ConversationAvatar } from "@/components/modules/conversation/conversations-list";
+import { ConversationAvatar } from "@/components/modules/conversation/Conversation-avatar";
 import {
   dayKey,
   formatDayLabel,
@@ -23,6 +23,7 @@ import {
   isConversationParticipant,
 } from "@/components/modules/conversation/conversation.shared";
 import { toastError } from "@/components/modules/owner-application/owner-application.shared";
+import { ReportButton } from "@/components/modules/report/report-button";
 import { InlineConfirm, ListErrorState } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
@@ -255,6 +256,17 @@ export function ConversationThread({
             <ArrowLeft aria-hidden="true" className="size-4" />
             All conversations
           </Link>
+        )}
+        {isParticipant && counterpart && (
+          <span className="ml-auto">
+            <ReportButton
+              targets={{ reportedUserId: counterpart.id }}
+              targetLabel={
+                getConversationUserName(counterpart) || counterpart.email
+              }
+              className="rounded-xl px-4"
+            />
+          </span>
         )}
       </div>
 

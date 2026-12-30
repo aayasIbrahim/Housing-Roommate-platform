@@ -5,7 +5,6 @@ import { ArrowRight, Mail, Phone, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-
 import { GoogleLoginComponent } from "@/components/modules/google-login/googleLogin";
 import { Button } from "@/components/ui/button";
 import {
@@ -90,8 +89,8 @@ function RegistrationForm() {
           Create an account
         </h1>
         <p className="text-[15px] leading-6 text-muted-foreground">
-          Join as a room seeker — verify your email and start finding your
-          next home.
+          Join as a room seeker — verify your email and start finding your next
+          home.
         </p>
       </div>
       <form
@@ -127,9 +126,7 @@ function RegistrationForm() {
                       className={inputClassName}
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -247,9 +244,7 @@ function RegistrationForm() {
                       className={inputClassName}
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -262,10 +257,7 @@ function RegistrationForm() {
               return (
                 <Field data-invalid={isInvalid}>
                   <div className="flex items-center justify-between">
-                    <FieldLabel
-                      className={labelClassName}
-                      htmlFor={field.name}
-                    >
+                    <FieldLabel className={labelClassName} htmlFor={field.name}>
                       Phone number
                     </FieldLabel>
                     <span className="text-xs text-muted-foreground">
@@ -289,9 +281,7 @@ function RegistrationForm() {
                       className={inputClassName}
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -315,9 +305,7 @@ function RegistrationForm() {
                     onBlur={field.handleBlur}
                     autoComplete="new-password"
                   />
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}
@@ -341,9 +329,7 @@ function RegistrationForm() {
                     onBlur={field.handleBlur}
                     autoComplete="new-password"
                   />
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
             }}

@@ -15,20 +15,7 @@ import {
   UsersRound,
 } from "lucide-react";
 
-// Sidebar routes for the ADMIN dashboard (/admin).
-// Based on the backend's admin-only endpoints:
-// - GET /admin/dashboard/overview, /admin/audit-logs   (admin module)
-// - GET /users/admin/all                               (user module)
-// - GET /owner-applications, PATCH /:id/review         (ownerApplication module)
-// - GET /properties/admin/all, PATCH /:id/review       (property module)
-// - GET /bookings/admin/all                            (booking module)
-// - GET /payments/admin/all                            (payment module)
-// - GET /reviews/admin/all, PATCH /:id/moderate        (review module)
-// - GET /reports/admin/all, PATCH /:id/assign|status   (report module)
-// - GET /profiles/admin/all                            (userProfile module)
-// - GET /conversations/admin/all                       (conversation module)
-// - GET /notifications/admin/all                       (notification module)
-// - GET /favorites/admin/all                           (favorite module)
+            
 
 const prefix = "/admin";
 

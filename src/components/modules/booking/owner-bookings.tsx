@@ -12,6 +12,7 @@ import {
   canCompleteBooking,
 } from "@/components/modules/booking/booking.shared";
 import { CancelBookingDialog } from "@/components/modules/booking/cancel-booking-dialog";
+import { ReportButton } from "@/components/modules/report/report-button";
 import { toastError } from "@/components/modules/owner-application/owner-application.shared";
 import {
   ClearFiltersButton,
@@ -374,6 +375,14 @@ export function OwnerBookings() {
                         Cancel
                       </Button>
                     )}
+                  <ReportButton
+                    targets={{
+                      bookingId: booking.id,
+                      reportedUserId: booking.seeker.id,
+                    }}
+                    targetLabel={`the booking for “${booking.property.title}” with ${personName(booking.seeker) || booking.seeker.email}`}
+                    className="rounded-lg px-3"
+                  />
                 </div>
               </BookingCard>
             ))}
