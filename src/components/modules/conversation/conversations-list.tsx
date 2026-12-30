@@ -28,10 +28,11 @@ import { useConversationList, useDebounce, useGetMe } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { dashboardPathByRole } from "@/routes";
 import type {
-  Conversation,
+
   ConversationListQuery,
   ConversationSortBy,
 } from "@/types";
+import { ConversationAvatar } from "./Conversation-avatar";
 
 const PAGE_LIMIT = 10;
 
@@ -71,32 +72,6 @@ function parseSort(value: string | null): {
   };
 }
 
-/** Small round avatar: profile image when set, green initials otherwise. */
-export function ConversationAvatar({
-  user,
-  size = "size-11",
-}: {
-  user: Conversation["seeker"];
-  size?: string;
-}) {
-  if (user.imageUrl) {
-    return (
-      <img
-        src={user.imageUrl}
-        alt=""
-        className={`${size} shrink-0 rounded-full object-cover`}
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-[#176b5b] text-sm font-semibold text-white`}
-    >
-      {getConversationUserInitials(user)}
-    </span>
-  );
-}
 
 /**
  * Conversation inbox(es): the signed-in user's threads (`mode="my"`, used by

@@ -159,7 +159,7 @@ function ResetPasswordForm({ defaultEmail = "" }: { defaultEmail?: string }) {
                     <InputOTPGroup>
                       {Array.from({ length: 6 }).map((_, index) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-<InputOTPSlot key={index} index={index} />
+                        <InputOTPSlot key={index} index={index} />
                       ))}
                     </InputOTPGroup>
                   </InputOTP>

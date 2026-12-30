@@ -12,6 +12,7 @@ import {
   BOOKING_STATUS_OPTIONS,
 } from "@/components/modules/booking/booking.shared";
 import { CancelBookingDialog } from "@/components/modules/booking/cancel-booking-dialog";
+import { ReportButton } from "@/components/modules/report/report-button";
 import {
   ClearFiltersButton,
   EmptyState,
@@ -27,6 +28,7 @@ import { useDebounce, useMyBookings } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { BookingStatus } from "@/types/admin.types";
 import type { Booking, BookingListQuery } from "@/types";
+import { SeekerBookingsSkeleton } from "./seeker-booking-skeleton";
 
 const PAGE_LIMIT = 10;
 
@@ -205,6 +207,14 @@ export function SeekerBookings() {
                     <Eye aria-hidden="true" className="size-4" />
                     View property
                   </Button>
+                  <ReportButton
+                    targets={{
+                      bookingId: booking.id,
+                      reportedUserId: booking.owner.id,
+                    }}
+                    targetLabel={`the booking for “${booking.property.title}” with ${personName(booking.owner) || booking.owner.email}`}
+                    className="rounded-lg px-3"
+                  />
                   {canCancelBooking(booking) && (
                     <Button
                       type="button"
@@ -239,17 +249,6 @@ export function SeekerBookings() {
         booking={cancelling}
         onClose={() => setCancelling(null)}
       />
-    </div>
-  );
-}
-
-export function SeekerBookingsSkeleton() {
-  return (
-    <div className="space-y-3" aria-busy="true">
-      <span className="sr-only">Loading bookings…</span>
-      {["a", "b", "c"].map((key) => (
-        <Skeleton key={key} className="h-[96px] rounded-2xl" />
-      ))}
     </div>
   );
 }
