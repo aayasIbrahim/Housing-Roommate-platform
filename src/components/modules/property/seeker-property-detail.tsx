@@ -11,6 +11,7 @@ import { StartConversationForm } from "@/components/modules/conversation/start-c
 import { FavoriteToggle } from "@/components/modules/favorite/favorite-toggle";
 import { ReportButton } from "@/components/modules/report/report-button";
 import { PropertyDetailView } from "@/components/modules/property/property-detail-view";
+import { PropertyReviewsSection } from "@/components/modules/review/property-reviews-section";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -91,7 +92,13 @@ export function SeekerPropertyDetail({ id }: { id: string }) {
           {getApiErrorMessage(error, "Failed to load this property.")}
         </p>
       ) : (
-        <PropertyDetailView property={property} />
+        <>
+          <PropertyDetailView property={property} />
+          <PropertyReviewsSection
+            propertyId={property.id}
+            ownerId={property.ownerId}
+          />
+        </>
       )}
 
       {property && (
