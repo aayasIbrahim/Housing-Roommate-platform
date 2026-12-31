@@ -5,5 +5,7 @@ export * from "./conversation.api";
 export * from "./favorite.api";
 export * from "./notification.api";
 export * from "./owner-application.api";
+export * from "./payment.api";
 export * from "./property.api";
 export * from "./report.api";
+export * from "./review.api";

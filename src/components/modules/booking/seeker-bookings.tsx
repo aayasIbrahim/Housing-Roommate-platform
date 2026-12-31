@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, RotateCcw, XCircle } from "lucide-react";
+import { CreditCard, Eye, RotateCcw, Star, XCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,6 +12,9 @@ import {
   BOOKING_STATUS_OPTIONS,
 } from "@/components/modules/booking/booking.shared";
 import { CancelBookingDialog } from "@/components/modules/booking/cancel-booking-dialog";
+import { PayBookingDialog } from "@/components/modules/payment/pay-booking-dialog";
+import { RatingStars } from "@/components/modules/review/rating-stars";
+import { WriteReviewDialog } from "@/components/modules/review/review-form-dialog";
 import { ReportButton } from "@/components/modules/report/report-button";
 import {
   ClearFiltersButton,
@@ -23,7 +26,6 @@ import {
   SearchInput,
 } from "@/components/shared";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce, useMyBookings } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { BookingStatus } from "@/types/admin.types";
@@ -45,7 +47,8 @@ function parsePage(value: string | null): number {
 
 /**
  * The seeker's own bookings (/seeker/bookings): every status, with cancel
- * for bookings that can still be cancelled. Filters (status, search,
+ * for bookings that can still be cancelled and payment (Stripe checkout)
+ * for APPROVED/COMPLETED ones. Filters (status, search,
  * page) live in the URL search params.
  * Must sit inside a <Suspense> boundary (reads `useSearchParams()`).
  */
@@ -60,6 +63,8 @@ export function SeekerBookings() {
 
   const [searchInput, setSearchInput] = useState(searchTerm);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
+  const [paying, setPaying] = useState<Booking | null>(null);
+  const [reviewing, setReviewing] = useState<Booking | null>(null);
 
   const query: BookingListQuery = {
     page,
@@ -215,6 +220,37 @@ export function SeekerBookings() {
                     targetLabel={`the booking for “${booking.property.title}” with ${personName(booking.owner) || booking.owner.email}`}
                     className="rounded-lg px-3"
                   />
+                  {(booking.status === BookingStatus.APPROVED ||
+                    booking.status === BookingStatus.COMPLETED) && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setPaying(booking)}
+                      className="rounded-lg px-3"
+                    >
+                      <CreditCard aria-hidden="true" className="size-4" />
+                      Pay
+                    </Button>
+                  )}
+                  {booking.status === BookingStatus.COMPLETED &&
+                    !booking.review && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setReviewing(booking)}
+                        className="rounded-lg px-3"
+                      >
+                        <Star aria-hidden="true" className="size-4" />
+                        Review
+                      </Button>
+                    )}
+                  {booking.review && (
+                    <span className="inline-flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
+                      <RatingStars rating={booking.review.rating} />
+                      Reviewed
+                    </span>
+                  )}
                   {canCancelBooking(booking) && (
                     <Button
                       type="button"
@@ -248,6 +284,13 @@ export function SeekerBookings() {
       <CancelBookingDialog
         booking={cancelling}
         onClose={() => setCancelling(null)}
+      />
+
+      <PayBookingDialog booking={paying} onClose={() => setPaying(null)} />
+
+      <WriteReviewDialog
+        booking={reviewing}
+        onClose={() => setReviewing(null)}
       />
     </div>
   );
