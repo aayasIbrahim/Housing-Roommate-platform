@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { UserProfileButton } from "@/components/modules/profile/user-profile-button";
 import type { Property } from "@/types";
 
 import { PropertyStatusBadge } from "./property-status-badge";
@@ -235,6 +236,10 @@ export function PropertyDetailView({ property }: { property: Property }) {
           Up to {property.maxOccupants} occupant
           {property.maxOccupants === 1 ? "" : "s"}
         </span>
+        <UserProfileButton
+          userId={property.ownerId}
+          className="rounded-lg px-3"
+        />
       </div>
 
       {property.rejectionReason && (

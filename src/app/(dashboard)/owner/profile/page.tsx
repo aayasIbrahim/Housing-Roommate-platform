@@ -1,10 +1,5 @@
-import { DashboardPlaceholder } from "@/components/dashboard";
+import { MyProfilePage } from "@/components/modules/profile";
 
 export default function OwnerProfilePage() {
-  return (
-    <DashboardPlaceholder
-      title="Profile"
-      endpoint="GET /api/v1/profiles/me"
-    />
-  );
+  return <MyProfilePage />;
 }
