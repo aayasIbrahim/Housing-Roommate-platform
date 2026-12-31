@@ -6,6 +6,7 @@ export * from "./api.types";
 export * from "./auth.types";
 export * from "./notification.types";
 export * from "./owner-application.types";
+export * from "./payment.types";
 export * from "./property.types";
 export * from "./report.types";
 export * from "./user.types";

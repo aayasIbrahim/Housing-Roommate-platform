@@ -6,5 +6,6 @@ export * from "./conversation.hook";
 export * from "./favorite.hook";
 export * from "./notification.hook";
 export * from "./owner-application.hook";
+export * from "./payment.hook";
 export * from "./property.hook";
 export * from "./report.hook";
