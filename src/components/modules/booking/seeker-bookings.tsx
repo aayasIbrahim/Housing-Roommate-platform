@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Eye, RotateCcw, XCircle } from "lucide-react";
+import { CreditCard, Eye, RotateCcw, Star, XCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,6 +13,8 @@ import {
 } from "@/components/modules/booking/booking.shared";
 import { CancelBookingDialog } from "@/components/modules/booking/cancel-booking-dialog";
 import { PayBookingDialog } from "@/components/modules/payment/pay-booking-dialog";
+import { RatingStars } from "@/components/modules/review/rating-stars";
+import { WriteReviewDialog } from "@/components/modules/review/review-form-dialog";
 import { ReportButton } from "@/components/modules/report/report-button";
 import {
   ClearFiltersButton,
@@ -62,6 +64,7 @@ export function SeekerBookings() {
   const [searchInput, setSearchInput] = useState(searchTerm);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   const [paying, setPaying] = useState<Booking | null>(null);
+  const [reviewing, setReviewing] = useState<Booking | null>(null);
 
   const query: BookingListQuery = {
     page,
@@ -229,6 +232,25 @@ export function SeekerBookings() {
                       Pay
                     </Button>
                   )}
+                  {booking.status === BookingStatus.COMPLETED &&
+                    !booking.review && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setReviewing(booking)}
+                        className="rounded-lg px-3"
+                      >
+                        <Star aria-hidden="true" className="size-4" />
+                        Review
+                      </Button>
+                    )}
+                  {booking.review && (
+                    <span className="inline-flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
+                      <RatingStars rating={booking.review.rating} />
+                      Reviewed
+                    </span>
+                  )}
                   {canCancelBooking(booking) && (
                     <Button
                       type="button"
@@ -265,6 +287,11 @@ export function SeekerBookings() {
       />
 
       <PayBookingDialog booking={paying} onClose={() => setPaying(null)} />
+
+      <WriteReviewDialog
+        booking={reviewing}
+        onClose={() => setReviewing(null)}
+      />
     </div>
   );
 }

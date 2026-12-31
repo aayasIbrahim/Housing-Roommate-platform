@@ -8,3 +8,4 @@ export * from "./owner-application.api";
 export * from "./payment.api";
 export * from "./property.api";
 export * from "./report.api";
+export * from "./review.api";

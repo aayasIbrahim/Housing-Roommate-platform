@@ -9,4 +9,5 @@ export * from "./owner-application.types";
 export * from "./payment.types";
 export * from "./property.types";
 export * from "./report.types";
+export * from "./review.types";
 export * from "./user.types";
