@@ -190,17 +190,26 @@ export default function HomePage() {
               className="absolute -inset-4 rounded-[2.25rem] bg-gradient-to-tr from-[#cfe6d9] via-[#eef4ef] to-transparent blur-2xl"
             />
             <div className="relative rounded-3xl border border-[#dce5df] bg-white p-5 shadow-xl shadow-[#153b2f]/10 sm:p-6">
-              <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#176b5b] via-[#2f8a71] to-[#a7dfc8] p-5 text-white">
-                <div className="flex items-start justify-between gap-3">
+              <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-[#176b5b] p-5 text-white">
+                <img
+                  src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85"
+                  alt="Bright modern apartment living room"
+                  className="absolute inset-0 size-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/5 to-black/65"
+                />
+                <div className="relative flex items-start justify-between gap-3">
                   <Badge className="rounded-full bg-white/95 text-[#176b5b] hover:bg-white">
                     <BadgeCheck aria-hidden="true" className="size-3.5" />
                     Verified listing
                   </Badge>
-                  <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
+                  <span className="rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
                     Featured
                   </span>
                 </div>
-                <div className="flex items-end justify-between gap-4">
+                <div className="relative flex items-end justify-between gap-4">
                   <div>
                     <p className="text-xs font-medium text-white/75 uppercase tracking-widest">
                       Your next chapter
