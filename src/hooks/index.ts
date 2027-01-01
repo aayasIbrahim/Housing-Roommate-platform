@@ -9,6 +9,7 @@ export * from "./owner-application.hook";
 export * from "./profile.hook";
 export * from "./property.hook";
 export * from "./report.hook";
+export * from "./socket.hook";
 
 export * from "./payment.hook";
 export * from "./property.hook";
