@@ -35,10 +35,13 @@ import { getMessages } from "@/api";
 import {
   messagesQueryKey,
   useConversation,
+  useConversationRealtime,
   useDeleteMessage,
   useGetMe,
   useMarkConversationAsRead,
   useSendMessage,
+  useSocketIsConnected,
+  useTypingIndicator,
 } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { dashboardPathByRole } from "@/routes";
@@ -57,10 +60,14 @@ const textareaClassName =
  *
  * Messages are fetched newest-first (backend default sort is oldest-first,
  * so the thread asks for `desc`) and merged/de-duped back into chronological
- * order; "Load older messages" pages further back. Queries poll every 15s —
- * the backend has no realtime channel. Opening the thread (or a new incoming
- * message arriving) marks the other party's messages as read. ADMINs get a
- * read-only view: the backend forbids them from sending/marking/deleting.
+ * order; "Load older messages" pages further back. Realtime delivery is over
+ * Socket.IO (`useConversationRealtime`: joins the room for participants,
+ * folds `message:new`/`message:read`/`message:deleted` into the cache,
+ * refetches on reconnect; `useTypingIndicator` for typing/presence) with
+ * REST polling only as the socket-down fallback. Opening the thread (or a
+ * new incoming message arriving) marks the other party's messages as read.
+ * ADMINs get a read-only view: the backend forbids them from joining the
+ * room or sending/marking/deleting.
  */
 export function ConversationThread({
   conversationId,
@@ -85,6 +92,19 @@ export function ConversationThread({
     ? getCounterpart(conversation, user?.id)
     : undefined;
 
+  // Realtime: participants join the conversation room (admins cannot —
+  // the backend 403s the join — so they stay REST/polling-only read-only).
+  const { onlineUserIds } = useConversationRealtime(conversationId, {
+    enabled: isParticipant,
+  });
+  const { isOtherTyping, startTyping, stopTyping } = useTypingIndicator(
+    isParticipant ? conversationId : undefined,
+  );
+  const isSocketConnected = useSocketIsConnected();
+  const isCounterpartOnline = counterpart
+    ? onlineUserIds.includes(counterpart.id)
+    : false;
+
   // How many desc pages to load (page 1 = newest messages).
   const [loadedPages, setLoadedPages] = useState(1);
 
@@ -106,7 +126,9 @@ export function ConversationThread({
             sortOrder: "desc",
           }),
         enabled: Boolean(conversationId),
-        refetchInterval: 15_000,
+        // Socket-connected threads stay fresh via realtime events (and a
+        // refetch on reconnect); poll only as the socket-down fallback.
+        refetchInterval: isSocketConnected ? false : 15_000,
         staleTime: 15_000,
       };
     }),
@@ -187,10 +209,17 @@ export function ConversationThread({
     defaultValues: { body: "" },
     validators: { onSubmit: sendMessageSchema },
     onSubmit: ({ value }) => {
+      stopTyping();
       sendMessage(
         {
           conversationId,
-          payload: { body: value.body.trim() },
+          // One UUID per outgoing message: if the socket ack is lost and
+          // the send falls back to REST, the backend dedupes on this id
+          // instead of creating a duplicate.
+          payload: {
+            body: value.body.trim(),
+            clientMessageId: crypto.randomUUID(),
+          },
         },
         {
           onSuccess: () => form.reset(),
@@ -272,7 +301,17 @@ export function ConversationThread({
 
       <div className="rounded-2xl border border-[#dce5df] bg-white shadow-sm shadow-[#153b2f]/5">
         <div className="flex flex-wrap items-center gap-3 border-b border-[#eef3f0] px-5 py-4">
-          {counterpart && <ConversationAvatar user={counterpart} />}
+          {counterpart && (
+            <span className="relative shrink-0">
+              <ConversationAvatar user={counterpart} />
+              {isCounterpartOnline && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-white bg-emerald-500"
+                />
+              )}
+            </span>
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[#172a25]">
               {user?.role === Role.ADMIN
@@ -284,6 +323,8 @@ export function ConversationThread({
               {user?.role === Role.ADMIN
                 ? `Seeker ${conversation.seeker.email} · Owner ${conversation.owner.email}`
                 : (counterpart?.email ?? "")}
+              {isParticipant && isCounterpartOnline ? " · Online" : ""}
+              {isParticipant && isOtherTyping ? " · typing…" : ""}
               {!isParticipant && user?.role === Role.ADMIN
                 ? " · Read-only admin view"
                 : ""}
@@ -461,6 +502,20 @@ export function ConversationThread({
           </div>
         )}
 
+        {/* Typing indicator (socket `typing:start/stop`) */}
+        {isParticipant && isOtherTyping && (
+          <p className="flex items-center gap-1.5 border-t border-[#eef3f0] px-5 py-2 text-xs text-muted-foreground" aria-live="polite">
+            <span className="flex gap-0.5" aria-hidden="true">
+              <span className="size-1.5 animate-bounce rounded-full bg-[#6b7f76]" />
+              <span className="size-1.5 animate-bounce rounded-full bg-[#6b7f76] [animation-delay:150ms]" />
+              <span className="size-1.5 animate-bounce rounded-full bg-[#6b7f76] [animation-delay:300ms]" />
+            </span>
+            {counterpart
+              ? `${getConversationUserName(counterpart) || counterpart.email} is typing…`
+              : "Typing…"}
+          </p>
+        )}
+
         {/* Composer / read-only note */}
         {isParticipant ? (
           <form
@@ -485,9 +540,11 @@ export function ConversationThread({
                         placeholder="Type a message…"
                         aria-label="Type a message"
                         value={field.state.value}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
+                        onChange={(event) => {
+                          field.handleChange(event.target.value);
+                          if (event.target.value.trim()) startTyping();
+                          else stopTyping();
+                        }}
                         onBlur={field.handleBlur}
                         onKeyDown={(event) => {
                           if (event.key === "Enter" && !event.shiftKey) {

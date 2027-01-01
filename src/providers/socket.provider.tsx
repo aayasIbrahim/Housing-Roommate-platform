@@ -65,7 +65,6 @@ export default function SocketProvider({ children }: { children: ReactNode }) {
     const onDisconnect = () => setStatus("disconnected");
     const onConnectError = () => setStatus("error");
     const onMessageNew = () => invalidateConversationLists();
-    const onConversationUpdated = () => invalidateConversationLists();
     const onMessageDeleted = () => invalidateConversationLists();
     const onMessageRead = () => invalidateConversationLists();
 
@@ -73,7 +72,6 @@ export default function SocketProvider({ children }: { children: ReactNode }) {
     client.on("disconnect", onDisconnect);
     client.on("connect_error", onConnectError);
     client.on("message:new", onMessageNew);
-    client.on("conversation:updated", onConversationUpdated);
     client.on("message:deleted", onMessageDeleted);
     client.on("message:read", onMessageRead);
 
@@ -84,7 +82,6 @@ export default function SocketProvider({ children }: { children: ReactNode }) {
       client.off("disconnect", onDisconnect);
       client.off("connect_error", onConnectError);
       client.off("message:new", onMessageNew);
-      client.off("conversation:updated", onConversationUpdated);
       client.off("message:deleted", onMessageDeleted);
       client.off("message:read", onMessageRead);
     };

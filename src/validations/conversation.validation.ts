@@ -16,19 +16,29 @@ export const createConversationSchema = z.object({
     .min(1, "Message cannot be empty")
     .max(5000)
     .optional(),
+  // Idempotency key for the optional first message (backend accepts it on
+  // both REST creates and `message:send`; a retry with the same id returns
+  // the already-saved message instead of duplicating it).
+  clientMessageId: z
+    .uuid({ error: "clientMessageId must be a valid id" })
+    .optional(),
 });
 
 export type CreateConversationPayload = z.infer<
   typeof createConversationSchema
 >;
 
-/** POST /conversations/:id/messages payload. */
+/** POST /conversations/:id/messages payload (also the `message:send`
+ * socket payload minus `conversationId`). */
 export const sendMessageSchema = z.object({
   body: z
     .string({ error: "Message body is required" })
     .trim()
     .min(1, "Message body is required")
     .max(5000, "Message can be at most 5000 characters"),
+  clientMessageId: z
+    .uuid({ error: "clientMessageId must be a valid id" })
+    .optional(),
 });
 
 export type SendMessagePayload = z.infer<typeof sendMessageSchema>;

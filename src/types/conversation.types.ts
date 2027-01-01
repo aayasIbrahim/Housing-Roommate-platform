@@ -48,6 +48,8 @@ export interface Message {
   conversationId: string;
   senderId: string;
   body: string;
+  /** Client-generated idempotency UUID for the send (`null` on legacy rows). */
+  clientMessageId: string | null;
   /** `null` while unread by the other party; set by PATCH /:id/read. */
   readAt: string | null;
   createdAt: string;

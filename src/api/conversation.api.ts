@@ -13,8 +13,11 @@ import type {
 
 // Every function mirrors a route in the backend's
 // src/app/module/conversation/conversation.route.ts
-// (mounted at /api/v1/conversations). There is no socket/realtime channel —
-// the hooks poll instead (see conversation.hook.ts).
+// (mounted at /api/v1/conversations). Realtime delivery is Socket.IO
+// (backend conversation.socket.ts / project.md): these REST endpoints stay
+// canonical for persistence and double as the socket-down fallback, and
+// the backend broadcasts `message:new`/`message:read`/`message:deleted`
+// after REST sends too, so REST and socket clients can be mixed freely.
 
 function toQuery(query?: object) {
   if (!query) return undefined;

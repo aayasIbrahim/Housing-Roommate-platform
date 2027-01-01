@@ -1,12 +1,19 @@
-import type { Conversation, Message } from "@/types/conversation.types";
+import type { Message } from "@/types/conversation.types";
 
 /**
  * Typed Socket.IO contract for conversations.
  *
- * Event names follow the common `resource:action` convention. They are
- * declared once, here, so aligning with a differently-named backend event
- * (e.g. `chat:message` instead of `message:new`) is a one-file change —
- * everything else (provider, hooks, UI) only speaks these types.
+ * Mirrors the backend exactly:
+ * - `src/app/module/conversation/conversation.socket.ts` (handlers)
+ * - `src/app/lib/socket.ts` (broadcast helpers)
+ * - `project.md` ("Realtime conversations (Socket.IO)")
+ *
+ * Transport: default namespace, default `/socket.io` path, same HTTP
+ * server/port as REST. Auth: `accessToken` cookie with
+ * `withCredentials: true` (the browser path the backend supports).
+ *
+ * Every client->server event except typing accepts an ack callback shaped
+ * `{ ok: true, data } | { ok: false, error }`.
  */
 
 // ---------------------------------------------------------------------------
@@ -20,79 +27,79 @@ export interface JoinConversationPayload {
 export interface SendMessageSocketPayload {
   conversationId: string;
   body: string;
-  /** Client-generated idempotency/optimistic key, echoed back by the server. */
-  clientMutationId?: string;
-}
-
-export interface SendMessageAck {
-  success: boolean;
-  message?: Message;
-  error?: string;
-}
-
-export interface DeleteMessageSocketPayload {
-  conversationId: string;
-  messageId: string;
-}
-
-export interface DeleteMessageAck {
-  success: boolean;
-  error?: string;
+  /**
+   * Client-generated UUID idempotency key. Retrying a send with the same id
+   * after a lost ack returns the already-saved message instead of creating a
+   * duplicate (backend `Message.clientMessageId`, unique).
+   */
+  clientMessageId?: string;
 }
 
 export interface MarkReadSocketPayload {
   conversationId: string;
 }
 
+/** Typing signals carry only the room id; the server derives the user id. */
+export interface TypingSignalPayload {
+  conversationId: string;
+}
+
+/** Ack payload for every client->server event that accepts a callback. */
+export type SocketAck<T> = { ok: true; data: T } | { ok: false; error: string };
+
+/** Ack `data` for `conversation:join` / `conversation:leave`. */
+export interface ConversationAckData {
+  conversationId: string;
+}
+
+/** Ack `data` for `message:read` (same shape as `PATCH /:id/read`). */
+export interface MessageReadAckData {
+  conversationId: string;
+  updatedCount: number;
+}
+
 // ---------------------------------------------------------------------------
 // Server -> Client
 // ---------------------------------------------------------------------------
 
-/** A bare `Message`, or wrapped with its conversation id. Both are accepted. */
-export type MessageNewPayload =
-  | Message
-  | { conversationId: string; message: Message };
+/** `message:new` — conversation room + both participants' other sessions. */
+export interface MessageNewPayload {
+  conversationId: string;
+  message: Message;
+}
 
+/** `message:deleted` — sent by the REST delete flow; there is no socket delete. */
 export interface MessageDeletedPayload {
   conversationId: string;
   messageId: string;
-  deletedById?: string;
+  senderId: string;
 }
 
+/** `message:read` — only emitted when `updatedCount > 0`. */
 export interface MessageReadPayload {
   conversationId: string;
-  /** Id of the user who read the messages (also sent as `readerId`). */
-  readBy?: string;
-  readerId?: string;
+  readerId: string;
   readAt: string;
-  messageIds?: string[];
+  updatedCount: number;
 }
 
-/** A full conversation, or a partial update carrying the fresh last message. */
-export type ConversationUpdatedPayload =
-  | Conversation
-  | { conversationId: string; conversation: Conversation }
-  | {
-      conversationId: string;
-      lastMessage?: Message | null;
-      unreadCount?: number;
-      updatedAt?: string;
-    };
-
+/** `typing:start` / `typing:stop` — room only, excluding the sender socket. */
 export interface TypingPayload {
   conversationId: string;
   userId: string;
 }
 
-export interface PresencePayload {
-  userId: string;
-  isOnline: boolean;
+/** `presence:sync` — joiner only, right after a successful join. */
+export interface PresenceSyncPayload {
+  conversationId: string;
+  onlineUserIds: string[];
 }
 
-export interface SocketErrorPayload {
-  message: string;
-  code?: string;
-  conversationId?: string;
+/** `presence:update` — room, on join / leave / last-disconnect. */
+export interface PresencePayload {
+  conversationId: string;
+  userId: string;
+  online: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -103,27 +110,31 @@ export interface ServerToClientEvents {
   "message:new": (payload: MessageNewPayload) => void;
   "message:deleted": (payload: MessageDeletedPayload) => void;
   "message:read": (payload: MessageReadPayload) => void;
-  "conversation:updated": (payload: ConversationUpdatedPayload) => void;
   "typing:start": (payload: TypingPayload) => void;
   "typing:stop": (payload: TypingPayload) => void;
+  "presence:sync": (payload: PresenceSyncPayload) => void;
   "presence:update": (payload: PresencePayload) => void;
-  "socket:error": (payload: SocketErrorPayload) => void;
 }
 
 export interface ClientToServerEvents {
-  "conversation:join": (payload: JoinConversationPayload) => void;
-  "conversation:leave": (payload: JoinConversationPayload) => void;
+  "conversation:join": (
+    payload: JoinConversationPayload,
+    ack: (response: SocketAck<ConversationAckData>) => void,
+  ) => void;
+  "conversation:leave": (
+    payload: JoinConversationPayload,
+    ack: (response: SocketAck<ConversationAckData>) => void,
+  ) => void;
   "message:send": (
     payload: SendMessageSocketPayload,
-    ack: (response: SendMessageAck) => void,
+    ack: (response: SocketAck<Message>) => void,
   ) => void;
-  "message:delete": (
-    payload: DeleteMessageSocketPayload,
-    ack: (response: DeleteMessageAck) => void,
+  "message:read": (
+    payload: MarkReadSocketPayload,
+    ack: (response: SocketAck<MessageReadAckData>) => void,
   ) => void;
-  "message:read": (payload: MarkReadSocketPayload) => void;
-  "typing:start": (payload: TypingPayload) => void;
-  "typing:stop": (payload: TypingPayload) => void;
+  "typing:start": (payload: TypingSignalPayload) => void;
+  "typing:stop": (payload: TypingSignalPayload) => void;
 }
 
 export type SocketStatus =
