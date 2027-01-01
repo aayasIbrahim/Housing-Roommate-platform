@@ -7,12 +7,10 @@ import { usePublicProperties } from "@/hooks";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { Property } from "@/types";
 
-const SHOWCASE_LIMIT = 3;
+const SHOWCASE_LIMIT = 6;
 
 function propertyHref(property: Property) {
-  return `/login?redirect=${encodeURIComponent(
-    `/seeker/properties/${property.id}`,
-  )}`;
+  return `/properties/${property.id}`;
 }
 
 interface PublicPropertiesShowcaseProps {
@@ -21,8 +19,8 @@ interface PublicPropertiesShowcaseProps {
 }
 
 /**
- * Compact "latest listings" grid for the home page. Guests are sent to
- * sign in before opening a listing, then land right on its detail page.
+ * Compact "latest listings" grid for the home page. Guests can open any
+ * published listing directly and sign in from the detail page to interact.
  */
 export function PublicPropertiesShowcase({
   limit = SHOWCASE_LIMIT,

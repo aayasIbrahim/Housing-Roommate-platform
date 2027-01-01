@@ -24,8 +24,8 @@ const filterInputClassName =
 
 /**
  * Public property browser: debounced keyword/city filters, live published
- * listings and pagination. Guests can browse freely and sign in when they
- * want to open a listing.
+ * listings and pagination. Guests can browse and open any published listing;
+ * contacting the owner or booking prompts sign-in on the detail page.
  */
 export function PublicPropertiesBrowser() {
   const [searchInput, setSearchInput] = useState("");
@@ -147,9 +147,7 @@ export function PublicPropertiesBrowser() {
               <PropertyCard
                 key={property.id}
                 property={property}
-                href={`/login?redirect=${encodeURIComponent(
-                  `/seeker/properties/${property.id}`,
-                )}`}
+                href={`/properties/${property.id}`}
               />
             ))}
           </div>

@@ -7,4 +7,5 @@ export * from "./marketing.shared";
 export * from "./page-hero";
 export * from "./public-properties-browser";
 export * from "./public-properties-showcase";
+export * from "./public-property-detail";
 export * from "./section-heading";

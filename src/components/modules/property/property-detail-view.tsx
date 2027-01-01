@@ -40,7 +40,14 @@ function Fact({ label, value }: { label: string; value: string }) {
  * Read-only presentation of one listing (photo gallery, facts, amenities,
  * owner card), shared by the seeker detail page and the admin review dialog.
  */
-export function PropertyDetailView({ property }: { property: Property }) {
+export function PropertyDetailView({
+  property,
+  showOwnerProfile = true,
+}: {
+  property: Property;
+  /** Hide the profile dialog trigger for guests (GET /profiles/:userId requires auth). */
+  showOwnerProfile?: boolean;
+}) {
   const cover = propertyCoverImage(property);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(
     cover?.id ?? null,
@@ -236,10 +243,12 @@ export function PropertyDetailView({ property }: { property: Property }) {
           Up to {property.maxOccupants} occupant
           {property.maxOccupants === 1 ? "" : "s"}
         </span>
-        <UserProfileButton
-          userId={property.ownerId}
-          className="rounded-lg px-3"
-        />
+        {showOwnerProfile && (
+          <UserProfileButton
+            userId={property.ownerId}
+            className="rounded-lg px-3"
+          />
+        )}
       </div>
 
       {property.rejectionReason && (
